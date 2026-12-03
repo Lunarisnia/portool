@@ -24,7 +24,7 @@ pub fn run(arena: std.mem.Allocator, io: std.Io, args: []const []const u8, stdou
     };
 
     switch (command) {
-        .check => check.run(arena, io, stdout, args),
-        .kill => kill.run(arena, io, stdout, args),
+        .check => try check.run(arena, io, stdout, args),
+        .kill => try kill.run(arena, io, stdout, args),
     }
 }
