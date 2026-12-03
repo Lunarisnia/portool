@@ -13,7 +13,14 @@ pub fn run(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, args: [
 }
 
 fn killProgram(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, pid: []const u8) void {
-    const program_info = ptool.programInfo(arena, io, pid) catch return;
+    const program_info = ptool.programInfo(arena, io, pid) catch |err| switch (err) {
+        ptool.ProgramInfoError.NotFound => {
+            stdout.print("PID Not found!", .{}) catch {};
+            return;
+        },
+        else => unreachable,
+    };
+
     ptool.killProgram(arena, io, pid) catch |err| switch (err) {
         ptool.KillProgramError.NotFound => stdout.print("Invalid PID\n", .{}) catch return,
         else => unreachable,

@@ -123,7 +123,7 @@ pub fn killProgram(allocator: std.mem.Allocator, io: std.Io, pid: []const u8) !v
         .argv = &.{
             "powershell.exe",
             "taskkill",
-            "/PID",
+            "/F /PID",
             pid,
         },
     };
