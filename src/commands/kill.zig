@@ -8,11 +8,11 @@ pub fn run(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, args: [
         return;
     }
 
-    const pid = try std.fmt.parseInt(u16, args[2], 10);
+    const pid = args[2];
     killProgram(arena, io, stdout, pid);
 }
 
-fn killProgram(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, pid: u16) void {
+fn killProgram(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, pid: []const u8) void {
     const program_info = ptool.programInfo(arena, io, pid) catch return;
     ptool.killProgram(arena, io, pid) catch |err| switch (err) {
         ptool.KillProgramError.NotFound => stdout.print("Invalid PID\n", .{}) catch return,
@@ -20,7 +20,7 @@ fn killProgram(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, pid
     };
 
     _ = ptool.programInfo(arena, io, pid) catch |err| switch (err) {
-        ptool.ProgramInfoError.NotFound => stdout.print("{s} ({}) killed!", .{ program_info.ProcessName, pid }) catch return,
+        ptool.ProgramInfoError.NotFound => stdout.print("{s} ({s}) killed!", .{ program_info.ProcessName, pid }) catch return,
         else => unreachable,
     };
 }

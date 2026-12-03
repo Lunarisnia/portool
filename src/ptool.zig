@@ -8,15 +8,13 @@ pub const ProgramInfoError = error{
     NotFound,
 };
 
-pub fn programInfo(allocator: std.mem.Allocator, io: std.Io, pid: u16) !ProgramInfo {
-    const pid_str = try std.fmt.allocPrint(allocator, "{d}", .{pid});
-    defer allocator.free(pid_str);
+pub fn programInfo(allocator: std.mem.Allocator, io: std.Io, pid: []const u8) !ProgramInfo {
     const options = std.process.RunOptions{
         .argv = &.{
             "powershell.exe",
             "Get-Process",
             "-Id",
-            pid_str,
+            pid,
             "|",
             "Select-Object",
             "ProcessName",
@@ -120,15 +118,13 @@ pub const KillProgramError = error{
     NotFound,
 };
 
-pub fn killProgram(allocator: std.mem.Allocator, io: std.Io, pid: u16) !void {
-    const pid_str = try std.fmt.allocPrint(allocator, "{d}", .{pid});
-    defer allocator.free(pid_str);
+pub fn killProgram(allocator: std.mem.Allocator, io: std.Io, pid: []const u8) !void {
     const options = std.process.RunOptions{
         .argv = &.{
             "powershell.exe",
             "taskkill",
             "/PID",
-            pid_str,
+            pid,
         },
     };
     const result = try std.process.run(allocator, io, options);

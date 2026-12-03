@@ -21,7 +21,11 @@ fn check(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, port: []c
         return;
     };
 
-    const program_info = ptool.programInfo(arena, io, port_info.OwningProcess) catch |err| {
+    const pid = std.fmt.allocPrint(arena, "{}", .{port_info.OwningProcess}) catch {
+        _ = stdout.print("Failed parsing PID\n", .{}) catch {};
+        return;
+    };
+    const program_info = ptool.programInfo(arena, io, pid) catch |err| {
         if (err == ptool.ProgramInfoError.NotFound) {
             stdout.print("Program not found\n", .{}) catch return;
             return;
