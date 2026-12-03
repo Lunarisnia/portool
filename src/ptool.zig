@@ -115,3 +115,26 @@ test "port not found (I hope)" {
 
     try std.testing.expectError(CheckPortError.NotFound, checkPort(gpa, io, input));
 }
+
+pub const KillProgramError = error{
+    NotFound,
+};
+
+pub fn killProgram(allocator: std.mem.Allocator, io: std.Io, pid: u16) !void {
+    const pid_str = try std.fmt.allocPrint(allocator, "{d}", .{pid});
+    defer allocator.free(pid_str);
+    const options = std.process.RunOptions{
+        .argv = &.{
+            "powershell.exe",
+            "taskkill",
+            "/PID",
+            pid_str,
+        },
+    };
+    const result = try std.process.run(allocator, io, options);
+    defer allocator.free(result.stderr);
+    defer allocator.free(result.stdout);
+    if (result.stderr.len > 0) {
+        return KillProgramError.NotFound;
+    }
+}
