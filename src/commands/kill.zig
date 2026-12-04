@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const ptool = @import("../ptool.zig");
+const types = @import("../types.zig");
 
 pub fn run(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, args: []const []const u8) !void {
     if (args.len != 3) {
@@ -14,7 +15,7 @@ pub fn run(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, args: [
 
 fn killProgram(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, pid: []const u8) void {
     const program_info = ptool.programInfo(arena, io, pid) catch |err| switch (err) {
-        ptool.ProgramInfoError.NotFound => {
+        types.ProgramInfoError.NotFound => {
             stdout.print("PID Not found!", .{}) catch {};
             return;
         },
@@ -22,12 +23,12 @@ fn killProgram(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, pid
     };
 
     ptool.killProgram(arena, io, pid) catch |err| switch (err) {
-        ptool.KillProgramError.NotFound => stdout.print("Invalid PID\n", .{}) catch return,
+        types.KillProgramError.NotFound => stdout.print("Invalid PID\n", .{}) catch return,
         else => unreachable,
     };
 
     _ = ptool.programInfo(arena, io, pid) catch |err| switch (err) {
-        ptool.ProgramInfoError.NotFound => stdout.print("{s} ({s}) killed!", .{ program_info.ProcessName, pid }) catch return,
+        types.ProgramInfoError.NotFound => stdout.print("{s} ({s}) killed!", .{ program_info.ProcessName, pid }) catch return,
         else => unreachable,
     };
 }

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const ptool = @import("../ptool.zig");
+const types = @import("../types.zig");
 
 pub fn run(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, args: []const []const u8) !void {
     if (args.len != 3) {
@@ -14,7 +15,7 @@ pub fn run(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, args: [
 
 fn check(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, port: []const u8) void {
     const port_info = ptool.checkPort(arena, io, port) catch |err| {
-        if (err == ptool.CheckPortError.NotFound) {
+        if (err == types.CheckPortError.NotFound) {
             stdout.print("Port {s}: Is currently free!\n", .{port}) catch return;
             return;
         }
@@ -26,7 +27,7 @@ fn check(arena: std.mem.Allocator, io: std.Io, stdout: *std.Io.Writer, port: []c
         return;
     };
     const program_info = ptool.programInfo(arena, io, pid) catch |err| {
-        if (err == ptool.ProgramInfoError.NotFound) {
+        if (err == types.ProgramInfoError.NotFound) {
             stdout.print("Program not found\n", .{}) catch return;
             return;
         }
