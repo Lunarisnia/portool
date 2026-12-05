@@ -81,16 +81,15 @@ fn parsePortInfo(stdout: []const u8) PortInfo {
 pub fn killProgram(allocator: std.mem.Allocator, io: std.Io, pid: []const u8) !void {
     const options = std.process.RunOptions{
         .argv = &.{
-            "echo",
+            "kill",
             pid,
         },
     };
     const result = try std.process.run(allocator, io, options);
     defer allocator.free(result.stdout);
     defer allocator.free(result.stderr);
+
     if (result.stderr.len > 0) {
         return KillProgramError.NotFound;
     }
-
-    std.debug.print("STDOUT: {s}\n", .{result.stdout});
 }
