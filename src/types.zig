@@ -1,5 +1,5 @@
 pub const ProgramInfo = struct {
-    ProcessName: []u8,
+    ProcessName: []const u8,
 };
 
 pub const ProgramInfoError = error{

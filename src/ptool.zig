@@ -4,6 +4,7 @@ const types = @import("types.zig");
 
 const backend = switch (builtin.os.tag) {
     .windows => @import("platform/windows.zig"),
+    .macos => @import("platform/macos.zig"),
     else => @compileError("Unsupported OS"),
 };
 
