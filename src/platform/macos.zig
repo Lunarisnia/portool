@@ -51,11 +51,14 @@ pub fn checkPort(allocator: std.mem.Allocator, io: std.Io, port: []const u8) !Po
     }
 
     const port_info: PortInfo = parsePortInfo(result.stdout);
+    if (port_info.LocalPort == 0) {
+        return CheckPortError.NotFound;
+    }
     return port_info;
 }
 
 fn parsePortInfo(stdout: []const u8) PortInfo {
-    var port_info = PortInfo{ .LocalAddress = "", .LocalPort = 2, .OwningProcess = 2 };
+    var port_info = PortInfo{ .LocalAddress = "", .LocalPort = 0, .OwningProcess = 0 };
     var tokens = std.mem.tokenizeAny(u8, stdout, "\n");
 
     while (tokens.next()) |token| {
